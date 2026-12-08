@@ -40,7 +40,8 @@ self.addEventListener('fetch', event => {
   event.respondWith((async () => {
     const cache = await caches.open(PAGES);
     const saved = await cache.match(req, { ignoreSearch: true }) || await caches.match(req, { ignoreSearch: true });
-    const network = fetch(req).then(res => {
+    // no-cache: always ask the server whether a newer copy exists (cheap when nothing changed).
+    const network = fetch(req.url, { cache: 'no-cache', credentials: 'same-origin' }).then(res => {
       if (res.ok) cache.put(req, res.clone());
       return res;
     });

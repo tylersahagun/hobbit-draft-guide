@@ -201,6 +201,21 @@ function renderMarkdown(src, ctx = { ids: new Map() }) {
     if (n) id += `-${n}`;
     return `<h${lvl} id="${id}">${inner}</h${lvl}>`;
   });
+  // A row of card images followed by text on the next line is one paragraph in markdown.
+  // Split it so the cards sit in their own row and the text reads normally below.
+  html = html.replace(/<p>([\s\S]*?)<\/p>/g, (m, inner) => {
+    if (!inner.includes('embed-image')) return m;
+    const out = [];
+    let text = [];
+    const flush = () => { if (text.length) { out.push(`<p>${text.join('<br>\n')}</p>`); text = []; } };
+    for (const line of inner.split(/<br\s*\/?>\n?/)) {
+      const rest = line.replace(/<img class="embed-image"[^>]*>/g, '').trim();
+      if (line.includes('embed-image') && !rest) { flush(); out.push(`<p class="embed-row">${line.trim()}</p>`); }
+      else text.push(line);
+    }
+    flush();
+    return out.join('\n');
+  });
   return html
     .replace(/<a href="(https?:[^"]+)"/g, '<a class="external-link" href="$1" target="_blank" rel="noopener"')
     .replace(/<input (checked="" )?disabled="" type="checkbox">/g, (m, c) => `<input class="task-list-item-checkbox" type="checkbox"${c ? ' checked' : ''}>`)

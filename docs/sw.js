@@ -1,6 +1,6 @@
 // Offline support. Pages, styles and scripts are cached on first visit.
 // Card images are cached as they are viewed, or all at once from "Save for offline use".
-const VERSION = 'mxe38xxn';
+const VERSION = 'mxe3mob5';
 const CORE = ["./","index.html","01-hobbit-table-guide.html","02-learn-these-cards-first.html","03-how-to-pick-and-change-colors.html","04-build-your-40.html","05-hobbit-mechanics-and-combat.html","06-practice-picks.html","07-draft-results-and-sources.html","08-hobbit-card-gallery.html","09-my-draft-worksheet.html","hob-bg-deck.html","hob-bg-black-green-wolves.html","hob-br-deck.html","hob-br-black-red-goblins.html","hob-ug-deck.html","hob-ug-green-blue-elves.html","hob-wr-deck.html","hob-wr-red-white-dwarves.html","hob-wu-deck.html","hob-wu-white-blue-humans.html","hob-gallery-black.html","hob-gallery-blue.html","hob-gallery-colorless-and-artifacts.html","hob-gallery-gold-and-hybrid.html","hob-gallery-green.html","hob-gallery-lands.html","hob-gallery-red.html","hob-gallery-white.html","hobbit-archetype-map.html","hobbit-pivot-map.html","assets/app.css","assets/app.js","assets/apple-touch-icon.png","assets/canvas.js","assets/icon-192.png","assets/icon-512.png","assets/search-index.js","manifest.webmanifest","assets/offline-list.js"];
 const PAGES = `hobbit-pages-${VERSION}`;
 const ART = 'hobbit-art-v1';
@@ -40,7 +40,8 @@ self.addEventListener('fetch', event => {
   event.respondWith((async () => {
     const cache = await caches.open(PAGES);
     const saved = await cache.match(req, { ignoreSearch: true }) || await caches.match(req, { ignoreSearch: true });
-    const network = fetch(req).then(res => {
+    // no-cache: always ask the server whether a newer copy exists (cheap when nothing changed).
+    const network = fetch(req.url, { cache: 'no-cache', credentials: 'same-origin' }).then(res => {
       if (res.ok) cache.put(req, res.clone());
       return res;
     });

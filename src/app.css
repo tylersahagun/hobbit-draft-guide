@@ -244,8 +244,8 @@ li:has(> .task-list-item-checkbox:checked) { color: var(--tx2); text-decoration:
   cursor: zoom-in;
 }
 .embed-image[src$=".jpg"] { border-radius: 4.6% / 3.3%; aspect-ratio: 488 / 680; }
-.markdown-rendered p:has(> .embed-image) { line-height: 0; display: flex; flex-wrap: wrap; gap: 6px; }
-.markdown-rendered p:has(> .embed-image) br { display: none; }
+.markdown-rendered p.embed-row { line-height: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.markdown-rendered p.embed-row + p.embed-row { margin-top: -0.4em; }
 
 /* ---------- callouts ---------- */
 .callout {
@@ -447,7 +447,7 @@ details.callout:not([open]) .callout-fold .svg-icon { transform: rotate(-90deg);
 /* ---------- card rows shrink to sit side by side in narrow panes ---------- */
 .view-content { container-type: inline-size; }
 @container (max-width: 620px) {
-  .markdown-rendered p:has(> .embed-image + .embed-image) > .embed-image { flex: 1 1 0; min-width: 0; }
+  .markdown-rendered p.embed-row:has(> .embed-image + .embed-image) > .embed-image { flex: 1 1 0; min-width: 0; }
 }
 .embed-image.is-selected { outline: 3px solid var(--ax1); outline-offset: 2px; }
 

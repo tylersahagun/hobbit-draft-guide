@@ -73,7 +73,19 @@
     }
     node.appendChild(content);
     canvas.appendChild(node);
+    if (node.classList.contains('is-text')) fitText(content, n);
   });
+
+  // Text cards keep their Obsidian size. If the words don't fit, tighten the padding,
+  // then step the font down until nothing is cut off.
+  function fitText(content, n) {
+    if (n.width < 260) content.style.padding = '7px 12px';
+    var size = 16;
+    while (content.scrollHeight > content.clientHeight + 1 && size > 10.5) {
+      size -= 0.5;
+      content.style.fontSize = size + 'px';
+    }
+  }
 
   // ----- edges -----
   var NORMAL = { top: [0, -1], bottom: [0, 1], left: [-1, 0], right: [1, 0] };
