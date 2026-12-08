@@ -13,10 +13,22 @@ import { marked } from 'marked';
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const SRC = process.env.HOBBIT_SRC || path.join(process.env.HOME,
   'Library/Mobile Documents/iCloud~md~obsidian/Documents/Home/Personal/Projects/MTG-Draft');
-const OUT = path.join(ROOT, 'docs');
+const OUT = process.env.HOBBIT_OUT ? path.resolve(process.env.HOBBIT_OUT) : path.join(ROOT, 'docs');
 const SITE_NAME = 'The Hobbit · Draft Guide';
 const HOME_NOTE = '00 The Hobbit Draft Guide';
 const HIDDEN_DIRS = new Set(['Art', 'attachments', '.obsidian']);
+// Old page names that moved. Their old URLs redirect to the new page.
+const REDIRECTS = {
+  '01 Hobbit Table Guide': '09 Table Cheat Sheet',
+  '02 Learn These Cards First': '04 Learn These Cards First',
+  '03 How to Pick and Change Colors': '05 How to Pick and Change Colors',
+  '04 Build Your 40': '06 Build Your 40',
+  '05 Hobbit Mechanics and Combat': '02 Keywords and Mechanics',
+  '06 Practice Picks': '08 Practice Picks',
+  '07 Draft Results and Sources': 'Hobbit Results and Sources',
+  '08 Hobbit Card Gallery': 'Hobbit Card Gallery',
+  '09 My Draft Worksheet': 'Hobbit Draft Worksheet',
+};
 const IMAGE_EXT = new Set(['.jpg', '.jpeg', '.png', '.gif', '.webp', '.svg', '.avif']);
 
 // Obsidian's default "strict line breaks" is off: a single newline is a line break.
@@ -407,8 +419,13 @@ function companionFor(page, html) {
   return first ? first[1] : '';
 }
 
+// Top-level notes numbered "00 " to "99 " form the course, read in number order.
+// Unnumbered top-level notes (quick start, reference) sit outside it.
+const inCourse = p => p.kind === 'note' && p.dir === '' && /^\d\d /.test(p.name);
 function pageNav(page) {
-  const sibs = pages.filter(p => p.kind === 'note' && p.dir === page.dir).sort((a, b) => byName(a.name, b.name));
+  if (page.dir === '' && !inCourse(page)) return '';
+  const sibs = pages.filter(p => page.dir === '' ? inCourse(p) : (p.kind === 'note' && p.dir === page.dir))
+    .sort((a, b) => byName(a.name, b.name));
   const i = sibs.indexOf(page);
   const prev = sibs[i - 1], next = sibs[i + 1];
   if (!prev && !next) return '';
@@ -453,6 +470,14 @@ for (const page of pages) {
   }
 }
 for (const p of passthrough) fs.copyFileSync(p.abs, path.join(OUT, p.url));
+for (const [from, to] of Object.entries(REDIRECTS)) {
+  const target = pages.find(p => p.title === to);
+  const url = `${slugify(from)}.html`;
+  if (!target || usedUrls.has(url)) continue;
+  fs.writeFileSync(path.join(OUT, url), `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>${esc(to)}</title>`
+    + `<link rel="canonical" href="${target.url}"><meta http-equiv="refresh" content="0; url=${target.url}"></head>`
+    + `<body><a href="${target.url}">This page moved to ${esc(to)}.</a></body></html>\n`);
+}
 for (const a of assets) fs.copyFileSync(a.abs, path.join(OUT, a.url));
 for (const f of ['app.css', 'app.js', 'canvas.js']) fs.copyFileSync(path.join(ROOT, 'src', f), path.join(OUT, 'assets', f));
 for (const f of fs.readdirSync(path.join(ROOT, 'src', 'icons'))) fs.copyFileSync(path.join(ROOT, 'src', 'icons', f), path.join(OUT, 'assets', f));
