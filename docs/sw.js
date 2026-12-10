@@ -1,6 +1,6 @@
 // Offline support. Pages, styles and scripts are cached on first visit.
 // Card images are cached as they are viewed, or all at once from "Save for offline use".
-const VERSION = 'mxe4c9sv';
+const VERSION = 'mxi1y8je';
 const CORE = ["./","index.html","01-new-to-draft-start-here.html","02-keywords-and-mechanics.html","03-the-five-decks.html","04-learn-these-cards-first.html","05-how-to-pick-and-change-colors.html","06-build-your-40.html","07-play-your-games.html","08-practice-picks.html","09-table-cheat-sheet.html","hob-bg-deck.html","hob-bg-black-green-wolves.html","hob-br-deck.html","hob-br-black-red-goblins.html","hob-ug-deck.html","hob-ug-green-blue-elves.html","hob-wr-deck.html","hob-wr-red-white-dwarves.html","hob-wu-deck.html","hob-wu-white-blue-humans.html","hob-gallery-black.html","hob-gallery-blue.html","hob-gallery-colorless-and-artifacts.html","hob-gallery-gold-and-hybrid.html","hob-gallery-green.html","hob-gallery-lands.html","hob-gallery-red.html","hob-gallery-white.html","hobbit-archetype-map.html","hobbit-card-gallery.html","hobbit-draft-worksheet.html","hobbit-pivot-map.html","hobbit-quick-start.html","hobbit-results-and-sources.html","assets/app.css","assets/app.js","assets/apple-touch-icon.png","assets/canvas.js","assets/icon-192.png","assets/icon-512.png","assets/search-index.js","manifest.webmanifest","assets/offline-list.js"];
 const PAGES = `hobbit-pages-${VERSION}`;
 const ART = 'hobbit-art-v1';
